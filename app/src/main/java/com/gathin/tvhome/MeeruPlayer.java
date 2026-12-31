@@ -58,7 +58,6 @@ final class MeeruPlayer implements TextureView.SurfaceTextureListener {
     private MediaPlayer player;
     private Future<?> pending;
     private CameraWindow window;
-    private android.app.AlertDialog angles;
     private boolean recorded;
     private Future<?> liveCheck;
     private final Runnable checkLive = this::tryLive;
@@ -207,18 +206,7 @@ final class MeeruPlayer implements TextureView.SurfaceTextureListener {
         cancelCheck();
         if (!active || !video.isAvailable()) return;
         if (camera.provider == Camera.Provider.EMBED) {
-            if ("lakhta-tower".equals(camera.id)) {
-                angles = new android.app.AlertDialog.Builder(video.getContext())
-                        .setTitle(camera.name)
-                        .setItems(new String[]{"Запись · YouTube", "Прямой эфир · VK, если доступен"},
-                                (dialog, index) -> {
-                                    if (index == 1) openWindow(camera);
-                                    else if (!CameraWindow.youtube(video.getContext(),
-                                            "https://www.youtube.com/watch?v=rwt2PeCBsxU")) unavailable();
-                                }).show();
-            } else {
-                openWindow(camera);
-            }
+            openWindow(camera);
             return;
         }
         if (current.id.equals(camera.id) && current.path.equals(camera.path) && watching && !recorded) {
@@ -231,16 +219,10 @@ final class MeeruPlayer implements TextureView.SurfaceTextureListener {
         ui.postDelayed(checkTimeout, 15_000);
         checking = resolver.submit(() -> {
             try {
-                boolean external = camera.provider == Camera.Provider.YOUTUBE;
-                String url = external ? MeeruSource.resolve(camera) : MeeruSource.check(camera);
+                String url = MeeruSource.check(camera);
                 ui.post(() -> {
                     if (request != selection || !active || !video.isAvailable()) return;
                     cancelCheck();
-                    if (external) {
-                        if (watching) info.setText(title());
-                        if (!CameraWindow.youtube(video.getContext(), url)) unavailable();
-                        return;
-                    }
                     release();
                     current = camera;
                     showLocation();
@@ -252,22 +234,7 @@ final class MeeruPlayer implements TextureView.SurfaceTextureListener {
             } catch (IOException | RuntimeException e) {
                 ui.post(() -> {
                     if (request != selection || !active) return;
-                    boolean patong = "patong".equals(camera.id);
-                    if (!patong && !"5475".equals(camera.id)) {
-                        unavailable();
-                        return;
-                    }
-                    cancelCheck();
-                    if (watching) info.setText(title());
-                    String url = "https://www.youtube.com/watch?v=" + (patong ? "9-90T4E2Kn0" : "DiMtFuxR5E4");
-                    String title = patong ? "Патонг · Видеопрогулка по пляжу" : "Камала · Запись с камеры";
-                    angles = new android.app.AlertDialog.Builder(video.getContext())
-                            .setTitle("Эфир недоступен")
-                            .setMessage(title)
-                            .setPositiveButton("Открыть в YouTube", (dialog, index) -> {
-                                if (!CameraWindow.youtube(video.getContext(), url)) unavailable();
-                            })
-                            .setNegativeButton("Закрыть", null).show();
+                    unavailable();
                 });
             }
         });
@@ -368,7 +335,7 @@ final class MeeruPlayer implements TextureView.SurfaceTextureListener {
                     ui.removeCallbacks(checkLive);
                     if (recorded) ui.postDelayed(checkLive, 300_000);
                     failures = 0;
-                    android.util.Log.i("MeeruTV", "Playing camera " + current.id);
+                    android.util.Log.i("CameraTV", "Playing camera " + current.id);
                     if (current != confirmed) {
                         confirmed = current;
                         prefs.edit().putString("camera", current.id).apply();
@@ -417,7 +384,7 @@ final class MeeruPlayer implements TextureView.SurfaceTextureListener {
     }
 
     private void failed(String reason) {
-        android.util.Log.w("MeeruTV", "Camera " + current.id + ": " + reason);
+        android.util.Log.w("CameraTV", "Camera " + current.id + ": " + reason);
         release();
         if (!active) return;
         failures++;
@@ -456,8 +423,6 @@ final class MeeruPlayer implements TextureView.SurfaceTextureListener {
 
     void stop() {
         active = false;
-        if (angles != null) angles.dismiss();
-        angles = null;
         if (window != null) window.dismiss();
         window = null;
         cancelCheck();

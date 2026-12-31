@@ -1,12 +1,12 @@
-# Meeru TV
+# CameraTV
 
-Meeru TV is an Android TV home screen with live video behind your favorite apps.
+CameraTV is an Android TV home screen with live video behind your favorite apps.
 It starts with a beach view from Meeru Island in the Maldives. After 30 seconds of inactivity,
 the app icons fade away, leaving the video, clocks and weather on screen.
 
-The [catalog](app/src/main/assets/cameras.tsv) includes 60 views, from Norwegian fjords and Italian volcanoes
-to the Golden Horn in Istanbul. Compatible streams play directly on the home screen. Some entries open in
-a web player or the YouTube app, and some are recordings. Camera names and several controls are in Russian.
+The [catalog](app/src/main/assets/cameras.tsv) includes 53 views, from Norwegian fjords and Italian volcanoes
+to beaches in Phuket. Compatible streams play directly on the home screen. Two views open in a built-in
+web player. Camera names and several controls are in Russian.
 
 ## Use the remote
 
@@ -16,12 +16,12 @@ a web player or the YouTube app, and some are recordings. Camera names and sever
 | Open a camera | Press **OK**. Press **Back** to close the picker. |
 | Mute or unmute the background | Select the speaker icon. |
 | Reveal hidden icons | Press a direction or **OK** once. Press again to act. |
-| Return from an external player | Press **Home** if Meeru TV is your default launcher. |
+| Close the web player | Press **Back** to return to your background. |
 
-Meeru TV remembers the selected background and mute setting. It keeps the screen awake while Home is visible
+CameraTV remembers the selected background and mute setting. It keeps the screen awake while Home is visible
 and stops background playback when you open another app.
 
-When you switch backgrounds, the current video keeps playing while Meeru TV checks the next playlist.
+When you switch backgrounds, the current video keeps playing while CameraTV checks the next playlist.
 If the check fails, the current camera stays on. If playback stalls, the player tries to reconnect.
 After two unsuccessful attempts to start a new stream, it returns to the previous camera.
 
@@ -57,7 +57,7 @@ adb -s SERIAL shell am start -n dev.meerutv.home/com.gathin.tvhome.MainActivity
 ```
 
 Try the remote, video and sound before changing the default Home app. If your TV supports launcher selection,
-choose **Meeru TV** in its Home app settings. Keep the original launcher enabled so you can switch back.
+choose **CameraTV** in its Home app settings. Keep the original launcher enabled so you can switch back.
 
 ## Customize the home screen
 
@@ -103,7 +103,7 @@ Keep passwords and temporary access tokens out of the file.
 
 ## Credits and license
 
-Meeru TV is an independent modification of the
+CameraTV is an independent modification of the
 [CleanYourTV launcher](https://github.com/Gathin23/cleanyourtv/tree/3e06c1b2e731aff1b9f5d169c59d9e4d4a3fe4be/launcher).
 
 - [MIT license](LICENSE)

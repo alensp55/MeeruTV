@@ -26,9 +26,8 @@ public class CameraTest {
                 + "gzcchd tsnorth4k cebu_tops sedona7 mountkilimanjaro sintmaarten_belair palomino_beach_pr "
                 + "amazonrainforest queenstown saipan lafortuna caymanislands_beach campkuzuma lakhta-tower "
                 + "indigo polyana-2200-1 polyana-960-2 polyana-2300-1 garabashi krugozor kata karon patong "
-                + "panwa 5475 28 reef tembe sochi-38 sochi-475 sochi-453 sochi-238 sochi-67 "
-                + "zelenogradsk kata-noi 1701 617 107 474 435 431 416 "
-                + "ist-golden ist-airport-1 ist-airport-2").split(" ");
+                + "5475 28 sochi-38 sochi-475 sochi-453 sochi-238 sochi-67 "
+                + "zelenogradsk 1701 617 107 474 435 431 416").split(" ");
         assertEquals(expected.length, cameras.size());
         for (int i = 0; i < expected.length; i++) assertEquals(expected[i], cameras.get(i).id);
         Set<String> ids = new HashSet<>(), paths = new HashSet<>();
@@ -46,13 +45,11 @@ public class CameraTest {
 
     @Test public void newCamerasUseLocalTimeAndExpectedPlayer() throws IOException {
         List<Camera> cameras = catalog();
-        for (int i = 50; i < 60; i++) {
+        for (int i = 46; i < 53; i++) {
             Camera c = cameras.get(i);
-            String zone = i == 50 ? "Indian/Mauritius" : i <= 52 ? "Europe/Oslo"
-                    : i <= 56 ? "Europe/Rome" : "Europe/Istanbul";
+            String zone = i == 46 ? "Indian/Mauritius" : i <= 48 ? "Europe/Oslo" : "Europe/Rome";
             assertEquals(zone, c.zone.getId());
-            assertEquals(i < 57 ? Camera.Provider.SKYLINE : Camera.Provider.YOUTUBE, c.provider);
-            if (i >= 57) assertTrue(c.preview.contains("/" + c.path.substring(c.path.indexOf('=') + 1) + "/"));
+            assertEquals(Camera.Provider.SKYLINE, c.provider);
         }
     }
 
@@ -94,11 +91,13 @@ public class CameraTest {
         assertThrows(IOException.class, () -> CameraFeeds.polyana(input.replace("sochi.", "other."), "960-2"));
     }
 
-    @Test public void panwaFollowsTheOwnersCurrentBroadcast() throws IOException {
-        String url = "https://www.youtube.com/watch?v=abcdefghij1";
-        String tag = "<link rel=\"canonical\" href=\"" + url + "\">";
-        assertEquals(url, CameraFeeds.panwa(tag));
-        assertThrows(IOException.class, () -> CameraFeeds.panwa(tag.replace(".com/", ".com.other/")));
+    @Test public void legacyExternalVideoEntriesAreIgnored() throws IOException {
+        String row = "old\tUTC\thttps://www.youtube.com/watch?v=abcdefghij1\tOld\t1.0,1.0\tYOUTUBE\n";
+        assertTrue(Camera.read(new java.io.ByteArrayInputStream(row.getBytes(StandardCharsets.UTF_8))).isEmpty());
+        for (Camera c : catalog()) {
+            assertFalse(c.path.contains("youtube.com"));
+            assertFalse(c.preview.contains("ytimg.com"));
+        }
     }
 
     @Test public void retriesOnlyTheObservedAndroidHeaderFailure() {
@@ -132,13 +131,12 @@ public class CameraTest {
         assertEquals("https://kgd.ru", CameraFeeds.headers(c).get("Origin"));
     }
 
-    @Test public void phuketKeepsKataAndKaronSeparateFromTheRecording() throws IOException {
+    @Test public void phuketKeepsBeachCameras() throws IOException {
         List<Camera> all = catalog();
         assertEquals("kata", all.get(35).id);
         assertEquals("karon", all.get(36).id);
-        Camera c = Camera.saved(all, "kata-noi");
-        assertTrue(c.name.contains("Запись"));
-        assertEquals(Camera.Provider.YOUTUBE, c.provider);
+        assertEquals("patong", all.get(37).id);
+        assertEquals("5475", all.get(38).id);
     }
 
     @Test public void rejectUntrustedPlayerUrls() throws IOException {
@@ -170,7 +168,7 @@ public class CameraTest {
         Files.write(tsv.toPath(), String.join("\n", rows).getBytes(StandardCharsets.UTF_8));
         List<Camera> merged = Camera.withExtras(base, dir);
         assertEquals(base.size() + 1, merged.size());
-        assertEquals(60, base.size());
+        assertEquals(53, base.size());
         assertSame(base.get(0), Camera.saved(merged, "814"));
         assertEquals("https://example.org/live.m3u8", MeeruSource.resolve(merged.get(base.size())));
         assertEquals("", merged.get(base.size()).preview);
@@ -182,7 +180,7 @@ public class CameraTest {
         List<Camera> cameras = catalog();
         assertEquals("Мееру · Мальдивы", Camera.saved(cameras, "unknown").name);
         assertEquals("Indian/Maldives", Camera.saved(cameras, Camera.MEERU).zone.getId());
-        assertSame(cameras.get(55), Camera.saved(cameras, "431"));
+        assertSame(cameras.get(51), Camera.saved(cameras, "431"));
         assertSame(cameras.get(7), Camera.saved(cameras, "5370"));
         assertEquals("America/New_York", Camera.saved(cameras, "538").zone.getId());
     }

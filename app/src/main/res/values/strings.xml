@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Meeru TV</string>
+    <string name="app_name">CameraTV</string>
     <string name="camera_open" translatable="false">Выбрать камеру</string>
     <string name="camera_mute" translatable="false">Выключить звук камеры</string>
     <string name="camera_unmute" translatable="false">Включить звук камеры</string>

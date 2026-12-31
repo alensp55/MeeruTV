@@ -3,8 +3,6 @@ package com.gathin.tvhome;
 import android.annotation.SuppressLint;
 import android.app.Dialog;
 import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
 import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.webkit.RenderProcessGoneDetail;
@@ -19,16 +17,6 @@ final class CameraWindow extends Dialog {
     private final WebView browser;
     private final FrameLayout frame;
     private boolean disposed;
-
-    static boolean youtube(Context context, String url) {
-        try {
-            context.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                    .setPackage("com.google.android.youtube.tv"));
-            return true;
-        } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
-            return false;
-        }
-    }
 
     @SuppressLint("SetJavaScriptEnabled")
     CameraWindow(Context context, Camera camera, boolean muted) {

@@ -19,7 +19,7 @@ import java.util.Locale;
 import java.util.Set;
 
 final class Camera {
-    enum Provider { SKYLINE, WORLDVIEW, HLS, EARTHCAM, POLYANA, EDGE, IPCAM, RUTUBE, EMBED, YOUTUBE, SOCHI, KGD }
+    enum Provider { SKYLINE, WORLDVIEW, HLS, EARTHCAM, POLYANA, EDGE, IPCAM, RUTUBE, EMBED, SOCHI, KGD }
     static final String MEERU = "814";
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
     final String id, path, name, point, preview;

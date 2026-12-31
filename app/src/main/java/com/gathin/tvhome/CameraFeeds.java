@@ -11,7 +11,6 @@ import java.util.regex.Pattern;
 final class CameraFeeds {
     private static final String RESORT = "https://krasnayapolyanaresort.ru/webcams";
     private static final String ARCHIVE = "https://video2archives.earthcam.com/earthcamtv-vod/";
-    private static final String YOUTUBE = "https://www.youtube.com/watch?v=";
 
     private static final String WEST = "https://kgd.ru/traffic/camera/21-zelenogradsk-zakat";
 
@@ -40,9 +39,6 @@ final class CameraFeeds {
                 break;
             case RUTUBE:
                 valid = host.equals("rutube.ru") && uri.getPath().matches("/play/embed/[0-9a-f]{32}/");
-                break;
-            case YOUTUBE:
-                valid = c.path.startsWith(YOUTUBE) && c.path.substring(YOUTUBE.length()).matches("[\\w-]{11}");
                 break;
             case EMBED:
                 valid = c.path.matches("https://rtsp\\.ru/embed/[a-zA-Z0-9]+/")
@@ -109,12 +105,6 @@ final class CameraFeeds {
         throw new IOException("Invalid resort camera");
     }
 
-    static String panwa(String html) throws IOException {
-        String id = extract(html, "<link rel=\"canonical\" href=\"https://www\\.youtube\\.com/watch"
-                + "\\?v=([\\w-]{11})\"");
-        return YOUTUBE + id;
-    }
-
     static String sochi(String page, String path) throws IOException {
         String number = extract(path, "/cam-([0-9]+)/$");
         String url = extract(page.replace("\\/", "/"), "\"hd_url\"\\s*:\\s*\"([^\"]+)\"")
@@ -138,14 +128,6 @@ final class CameraFeeds {
                 return sochi(MeeruSource.page(c.path + "?format=json"), c.path);
             case KGD:
                 return zelenogradsk(MeeruSource.page(c.path));
-            case YOUTUBE:
-                if (!"panwa".equals(c.id)) return c.path;
-                try {
-                    String channel = "https://m.youtube.com/channel/UCBN-78P4_zlfFxb71JgNc6A/live";
-                    return panwa(MeeruSource.page(channel));
-                } catch (IOException unavailable) {
-                    return c.path;
-                }
             case EARTHCAM:
                 return earth(MeeruSource.page(c.path), c.id);
             case POLYANA:

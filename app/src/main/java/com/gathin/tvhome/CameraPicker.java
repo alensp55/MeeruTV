@@ -191,7 +191,6 @@ final class CameraPicker extends Dialog {
             boolean same = bound == camera;
             bound = camera;
             String text = camera.name;
-            if (camera.provider == Camera.Provider.YOUTUBE) text += " · YouTube";
             if (camera.provider == Camera.Provider.EMBED) text += " · Веб-плеер";
             if (camera.provider == Camera.Provider.EARTHCAM) text += " · EarthCam";
             caption.setText(text);
