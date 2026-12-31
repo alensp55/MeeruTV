@@ -135,7 +135,11 @@ public class CameraTest {
         List<Camera> all = catalog();
         assertEquals("kata", all.get(35).id);
         assertEquals("karon", all.get(36).id);
-        assertEquals("patong", all.get(37).id);
+        Camera patong = all.get(37);
+        assertEquals("patong", patong.id);
+        assertEquals(Camera.Provider.IPCAM, patong.provider);
+        assertTrue(patong.path.contains("?alias=6ae598e375a00&"));
+        assertEquals("Asia/Bangkok", patong.zone.getId());
         assertEquals("5475", all.get(38).id);
     }
 
