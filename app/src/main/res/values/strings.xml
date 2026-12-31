@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Meeru TV</string>
-    <string name="meeru_place" translatable="false">%1$s\u2002|\u2002%2$s</string>
     <string name="camera_open" translatable="false">Выбрать камеру</string>
     <string name="camera_mute" translatable="false">Выключить звук камеры</string>
     <string name="camera_unmute" translatable="false">Включить звук камеры</string>
+    <string name="camera_unavailable" translatable="false">Камера сейчас недоступна</string>
     <string name="camera_failed" translatable="false">Камера недоступна. Возвращаю предыдущую.</string>
     <string name="camera_loading" translatable="false">Подключение · %1$s</string>
     <string name="camera_retry" translatable="false">Повтор %1$d из %2$d · %3$s</string>
@@ -12,7 +12,8 @@
     <string name="camera_title" translatable="false">Камеры мира</string>
     <string name="camera_position" translatable="false">%1$d / %2$d</string>
     <string name="camera_active_time" translatable="false">●  %1$s</string>
-    <string name="camera_hint" translatable="false">SkylineWebcams    ·    ОК — выбрать    ·    Назад — закрыть</string>
+    <string name="camera_hint" translatable="false">EarthCam · SkylineWebcams · Погода Open-Meteo
+        · ОК — выбрать · Назад — закрыть</string>
     <string name="inputs">Inputs</string>
     <string name="wifi">Wi-Fi</string>
     <string name="settings">Settings</string>

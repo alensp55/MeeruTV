@@ -146,6 +146,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private FrameLayout root;
     private WallpaperPlayer wallpaperPlayer;
     private MeeruPlayer meeru;
+    private final IdleMenu idleMenu = new IdleMenu();
+    private final Runnable hideHomeMenu = this::hideHomeMenu;
     private CameraPicker cameras;
     private ImageView cameraButton, soundButton;
     private GlassView glass;
@@ -627,6 +629,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         cameraButton.setContentDescription(getString(R.string.camera_open));
         cameraButton.setOnClickListener(v -> {
             if (cameras != null) return;
+            meeru.refreshCatalog();
             cameras = new CameraPicker(this, meeru);
             cameras.setOnDismissListener(dialog -> cameras = null);
             cameras.show();
@@ -1082,6 +1085,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        showHomeMenu();
         if (openLauncherSettingsIfAsked(intent)) return;
         if (openLibraryIfAsked(intent)) return;
         if (openInputsIfAsked(intent)) return;
@@ -1169,6 +1173,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         sky.update();
         wallpaperPlayer.start();
         meeru.start();
+        showHomeMenu();
         handler.postDelayed(minuteTick, MINUTE_MS);
         if (festive && lamp != null) {
             lamp.start();
@@ -1341,6 +1346,43 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     public void onUserInteraction() {
         super.onUserInteraction();
         restartIdleClock();
+        showHomeMenu();
+    }
+
+    private void armHomeMenu() {
+        handler.removeCallbacks(hideHomeMenu);
+        if (resumed && hasWindowFocus()) handler.postDelayed(hideHomeMenu, IdleMenu.DELAY_MS);
+    }
+
+    private void showHomeMenu() {
+        if (idleMenu.hidden()) {
+            idleMenu.reset();
+            setMenuVisible(true);
+        }
+        armHomeMenu();
+    }
+
+    private void hideHomeMenu() {
+        if (!resumed || !hasWindowFocus()) return;
+        if (reordering || dockEditing || openPopup != null || appLibrary != null
+                || cameras != null || cardPrompt != null || grid.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
+            armHomeMenu();
+            return;
+        }
+        idleMenu.hide();
+        setMenuVisible(false);
+    }
+
+    private void setMenuVisible(boolean show) {
+        // Alpha preserves focus and the current scroll position. Leave the date, weather and video untouched.
+        float opacity = show ? 1f : 0f;
+        ((View) grid.getParent()).setAlpha(opacity);
+        findViewById(R.id.topButtons).setAlpha(opacity);
+        cameraButton.setAlpha(opacity);
+        soundButton.setAlpha(opacity);
+        glass.setVisibility(show ? View.VISIBLE : View.INVISIBLE);
+        if (hero.getVisibility() != View.GONE) hero.setVisibility(show ? View.VISIBLE : View.INVISIBLE);
+        if (!isFinishing()) android.util.Log.i("MeeruMenu", show ? "shown" : "hidden");
     }
 
     private void restartIdleClock() {
@@ -1353,6 +1395,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onPause();
         if (cameras != null) cameras.dismiss();
         resumed = false;
+        handler.removeCallbacks(hideHomeMenu);
+        if (idleMenu.hidden()) setMenuVisible(true);
+        idleMenu.reset();
         // No UP reaches a paused Home, so a vendor-key hold it saw go down would still open its app later.
         // Only Home's own share is dropped: a key service that saw the same DOWN keeps its hold.
         RemoteKeys.release(this);
@@ -1415,6 +1460,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) armHomeMenu();
+        else handler.removeCallbacks(hideHomeMenu);
         if (hasFocus) {
             startPendingSettingsReorder();
             if (libraryFocusPending && appLibrary == null) focusLibrary();
@@ -1434,6 +1481,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (openOnStartOnWake) unregisterReceiver(wakeReceiver);
         wallpaperPlayer.close();
         meeru.close();
+        handler.removeCallbacks(hideHomeMenu);
         ConnectivityManager cm = getSystemService(ConnectivityManager.class);
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
         if (tim != null) tim.unregisterCallback(inputCallback);
@@ -1478,6 +1526,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        boolean hidden = idleMenu.hidden();
+        boolean consumed = idleMenu.consume(event.getKeyCode(), event.getAction(), event.getRepeatCount());
+        if (hidden && !idleMenu.hidden()) setMenuVisible(true);
+        if (consumed) {
+            armHomeMenu();
+            restartIdleClock();
+            return true;
+        }
         if (homeIgnoreChannelKeys && RemoteKeys.isChannelKey(event.getKeyCode())) return true;
         // Vendor keys (TCL Netflix button, 4062) never reach the key services, only the focused window, so their
         // "hold:" entries run here too or nowhere. Only while resumed: onPause releases Home's holds, and a DOWN

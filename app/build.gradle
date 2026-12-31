@@ -10,8 +10,8 @@ android {
         applicationId 'dev.meerutv.home'
         minSdk 26
         targetSdk 34
-        versionCode 13
-        versionName '3.4-meeru.5'
+        versionCode 19
+        versionName '3.4-meeru.11'
     }
 
     buildTypes {

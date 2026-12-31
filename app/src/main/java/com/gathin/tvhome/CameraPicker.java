@@ -94,7 +94,10 @@ final class CameraPicker extends Dialog {
         page.addView(hint, -1, dp(28));
         setContentView(page);
         window.setLayout(-1, -1);
-        int start = player.cameras.indexOf(player.current());
+        int start = 0;
+        for (int i = 0; i < player.cameras.size(); i++) {
+            if (player.cameras.get(i).id.equals(player.current().id)) start = i;
+        }
         grid.requestFocus();
         grid.setSelection(start);
         updatePosition(start);
@@ -178,17 +181,29 @@ final class CameraPicker extends Dialog {
 
         void updateTime() {
             String local = bound.time();
-            if (bound == player.current()) local = getContext().getString(R.string.camera_active_time, local);
+            if (bound.id.equals(player.current().id)) {
+                local = getContext().getString(R.string.camera_active_time, local);
+            }
             time.setText(local);
         }
 
         void bind(Camera camera) {
             boolean same = bound == camera;
             bound = camera;
-            caption.setText(camera.name);
+            String text = camera.name;
+            if (camera.provider == Camera.Provider.YOUTUBE) text += " · YouTube";
+            if (camera.provider == Camera.Provider.EMBED) text += " · Веб-плеер";
+            if (camera.provider == Camera.Provider.EARTHCAM) text += " · EarthCam";
+            caption.setText(text);
             updateTime();
             style();
             if (same) return;
+            if (camera.preview.isEmpty()) {
+                preview.setScaleType(ImageView.ScaleType.CENTER);
+                preview.setImageResource(R.drawable.camera_grid);
+                return;
+            }
+            preview.setScaleType(ImageView.ScaleType.CENTER_CROP);
             Bitmap cached = cache.get(camera.id);
             preview.setImageBitmap(cached);
             if (cached == null && !images.isShutdown()) images.execute(() -> load(camera));
@@ -197,15 +212,19 @@ final class CameraPicker extends Dialog {
         void load(Camera camera) {
             if (bound != camera || images.isShutdown()) return;
             try {
-                URL url = new URL("https://cdn.skylinewebcams.com/live" + camera.id + ".jpg");
+                URL url = new URL(camera.preview);
                 HttpsURLConnection c = (HttpsURLConnection) url.openConnection();
                 c.setConnectTimeout(4000);
                 c.setReadTimeout(6000);
                 c.setInstanceFollowRedirects(false);
-                c.setRequestProperty("User-Agent", MeeruSource.AGENT);
+                CameraFeeds.headers(camera).forEach(c::setRequestProperty);
                 try (InputStream in = c.getInputStream()) {
                     BitmapFactory.Options opts = new BitmapFactory.Options();
                     opts.inPreferredConfig = Bitmap.Config.RGB_565;
+                    if (camera.provider == Camera.Provider.EDGE || camera.provider == Camera.Provider.EMBED) {
+                        opts.inSampleSize = 4;
+                    }
+                    if (c.getContentLengthLong() > 2_000_000) return;
                     Bitmap bitmap = BitmapFactory.decodeStream(in, null, opts);
                     if (bitmap != null && !images.isShutdown()) {
                         cache.put(camera.id, bitmap);
@@ -216,7 +235,7 @@ final class CameraPicker extends Dialog {
                 } finally {
                     c.disconnect();
                 }
-            } catch (IOException ignored) {
+            } catch (IOException | RuntimeException ignored) {
                 // The text and OK action remain available even if the preview CDN is down.
             }
         }

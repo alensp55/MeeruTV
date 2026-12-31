@@ -19,6 +19,7 @@ keystore.properties
 *.hprof
 captures/
 cameras.tsv
+!app/src/main/assets/cameras.tsv
 config.json
 wallpapers/
 .DS_Store

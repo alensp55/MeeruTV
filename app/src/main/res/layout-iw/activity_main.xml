@@ -396,6 +396,23 @@
             </LinearLayout>
         </RelativeLayout>
 
+                    <TextView
+                        android:id="@+id/homeWeather"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginStart="12dp"
+                        android:drawablePadding="5dp"
+                        android:fontFamily="sans-serif-light"
+                        android:gravity="center_vertical"
+                        android:singleLine="true"
+                        android:textDirection="ltr"
+                        android:shadowColor="#B3000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="3"
+                        android:textColor="#FFFFFF"
+                        android:textSize="19sp"
+                        android:visibility="invisible" />
         <include layout="@layout/meeru_info" />
 
         <!-- The wrapper clips at the grid's edge; the grid itself must not clip so scaled tiles can overflow their cells. -->
