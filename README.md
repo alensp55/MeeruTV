@@ -4,7 +4,7 @@ CameraTV is an Android TV home screen with live video behind your favorite apps.
 It starts with a beach view from Meeru Island in the Maldives. After 30 seconds of inactivity,
 the app icons fade away, leaving the video, clocks and weather on screen.
 
-The [catalog](app/src/main/assets/cameras.tsv) includes 53 views, from Norwegian fjords and Italian volcanoes
+The [catalog](app/src/main/assets/cameras.tsv) includes 63 views, from Norwegian fjords and Italian volcanoes
 to beaches in Phuket. Compatible streams play directly on the home screen. Two views open in a built-in
 web player. Camera names and several controls are in Russian.
 

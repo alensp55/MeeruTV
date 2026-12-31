@@ -27,7 +27,8 @@ public class CameraTest {
                 + "amazonrainforest queenstown saipan lafortuna caymanislands_beach campkuzuma lakhta-tower "
                 + "indigo polyana-2200-1 polyana-960-2 polyana-2300-1 garabashi krugozor kata karon patong "
                 + "5475 28 sochi-38 sochi-475 sochi-453 sochi-238 sochi-67 "
-                + "zelenogradsk 1701 617 107 474 435 431 416").split(" ");
+                + "zelenogradsk 1701 617 107 474 435 431 416 "
+                + "3978 5142 979 4169 6311 3910 5751 984 810 1674").split(" ");
         assertEquals(expected.length, cameras.size());
         for (int i = 0; i < expected.length; i++) assertEquals(expected[i], cameras.get(i).id);
         Set<String> ids = new HashSet<>(), paths = new HashSet<>();
@@ -50,6 +51,18 @@ public class CameraTest {
             String zone = i == 46 ? "Indian/Mauritius" : i <= 48 ? "Europe/Oslo" : "Europe/Rome";
             assertEquals(zone, c.zone.getId());
             assertEquals(Camera.Provider.SKYLINE, c.provider);
+        }
+    }
+
+    @Test public void selectedBackgroundsUseTheTimeZoneAtEachCamera() throws IOException {
+        List<Camera> cameras = catalog();
+        String[] zones = {"Asia/Bangkok", "Africa/Dar_es_Salaam", "Europe/Istanbul", "Indian/Maldives",
+                "Indian/Mahe", "Asia/Colombo", "America/Guadeloupe", "America/Mazatlan",
+                "America/Los_Angeles", "Europe/Athens"};
+        for (int i = 0; i < zones.length; i++) {
+            Camera camera = cameras.get(53 + i);
+            assertEquals(zones[i], camera.zone.getId());
+            assertEquals(Camera.Provider.SKYLINE, camera.provider);
         }
     }
 
@@ -172,7 +185,7 @@ public class CameraTest {
         Files.write(tsv.toPath(), String.join("\n", rows).getBytes(StandardCharsets.UTF_8));
         List<Camera> merged = Camera.withExtras(base, dir);
         assertEquals(base.size() + 1, merged.size());
-        assertEquals(53, base.size());
+        assertEquals(63, base.size());
         assertSame(base.get(0), Camera.saved(merged, "814"));
         assertEquals("https://example.org/live.m3u8", MeeruSource.resolve(merged.get(base.size())));
         assertEquals("", merged.get(base.size()).preview);
